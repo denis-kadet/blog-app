@@ -56,4 +56,21 @@ class ContactTest extends TestCase
 
         $response->assertStatus(422)->assertJsonValidationErrors('telephone');
     }
+
+    /**
+     * Регрессия: модель Contact использует SoftDeletes, а в таблице
+     * когда-то не было колонки deleted_at — удаление падало с SQL-ошибкой.
+     */
+    public function test_contact_can_be_soft_deleted(): void
+    {
+        $contact = \App\Models\Contact::create([
+            'firstname' => 'Ivan',
+            'email' => 'ivan@example.com',
+            'telephone' => '79998887766',
+        ]);
+
+        $contact->delete();
+
+        $this->assertSoftDeleted('contacts', ['id' => $contact->id]);
+    }
 }

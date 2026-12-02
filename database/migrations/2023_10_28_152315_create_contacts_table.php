@@ -24,6 +24,8 @@ return new class extends Migration
             $table->json('services')->nullable();
 
             $table->timestamps();
+            // Модель Contact использует SoftDeletes — колонка обязательна.
+            $table->softDeletes();
             $table->index('created_at');
         });
     }

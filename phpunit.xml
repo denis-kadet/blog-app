@@ -26,5 +26,15 @@
         <server name="QUEUE_CONNECTION" value="sync"/>
         <server name="TELESCOPE_ENABLED" value="false"/>
         <server name="HORIZON_ENABLED" value="false"/>
+        <!--
+            Тесты работают с отдельной базой "testing" (её создаёт Sail),
+            чтобы `RefreshDatabase` не стирал данные локальной разработки.
+        -->
+        <server name="DB_CONNECTION" value="pgsql"/>
+        <server name="DB_HOST" value="pgsql"/>
+        <server name="DB_PORT" value="5432"/>
+        <server name="DB_DATABASE" value="testing"/>
+        <server name="DB_USERNAME" value="sail"/>
+        <server name="DB_PASSWORD" value="password"/>
     </php>
 </phpunit>

@@ -1,66 +1,72 @@
 <template>
-    <footer class="container">
-      <div class="row">
-        <div class="col-8">
-          <ul class="nav flex-column">
-            
-            <li class="nav-item mb-2">
-               <router-link class="nav-link p-0 text-muted" :to="{ name: 'PageHome' }">Главная</router-link>
-            </li>
-            <li class="nav-item mb-2">
-              <router-link class="nav-link p-0 text-muted" :to="{ name: 'PageAbout' }">Портфолио</router-link>
-            </li>
-            <li class="nav-item mb-2">
-              <router-link class="nav-link p-0 text-muted" :to="{ name: 'PageContacts' }">Контакты</router-link>
-            </li>
-            <li class="d-none nav-item mb-2">
-              <router-link class="nav-link p-0 text-muted" :to="{ name: 'PageTeam' }">Команда</router-link>
-            </li>
-          </ul>
-        </div>
+    <footer class="border-top mt-5 py-5 bg-white">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-md-5">
+                    <p class="fw-bold mb-2">&lt;denis/&gt;</p>
+                    <p class="text-secondary small mb-0">
+                        Разработка сайтов и веб-приложений на Laravel и Vue.
+                    </p>
+                </div>
 
-        <div class="col-4">
-          <form>
-            <h5>Подпишитесь на нашу рассылку новостей</h5>
-            <p>Ежемесячный дайджест того, что у нас нового и интересного.</p>
-            <div class="d-flex w-100 gap-2">
-              <label for="newsletter1" class="visually-hidden">Email</label>
-              <input id="newsletter1" type="text" class="form-control" placeholder="Email">
-              <button class="btn btn-primary" type="button">Подписаться</button>
+                <div class="col-md-3">
+                    <p class="small text-uppercase text-secondary mb-3">Разделы</p>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <router-link class="link-secondary text-decoration-none" :to="{ name: 'PageHome' }">
+                                Главная
+                            </router-link>
+                        </li>
+                        <li class="mb-2">
+                            <router-link class="link-secondary text-decoration-none" :to="{ name: 'PageAbout' }">
+                                Портфолио
+                            </router-link>
+                        </li>
+                        <li class="mb-2">
+                            <router-link class="link-secondary text-decoration-none" :to="{ name: 'PageBlog' }">
+                                Блог
+                            </router-link>
+                        </li>
+                        <li class="mb-2">
+                            <router-link class="link-secondary text-decoration-none" :to="{ name: 'PageContacts' }">
+                                Контакты
+                            </router-link>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="col-md-4">
+                    <p class="small text-uppercase text-secondary mb-3">Связаться</p>
+                    <ul class="list-unstyled mb-0">
+                        <li class="mb-2">
+                            <a class="link-secondary text-decoration-none" href="mailto:max.nesh@yandex.ru">
+                                max.nesh@yandex.ru
+                            </a>
+                        </li>
+                        <li class="mb-2">
+                            <a class="link-secondary text-decoration-none" href="tel:+79998068959">
+                                +7 (999) 806-89-59
+                            </a>
+                        </li>
+                    </ul>
+                </div>
             </div>
-          </form>
-        </div>
-      </div>
 
-      <div class="d-flex justify-content-between border-top">
-        <p>© 2023 Company, Inc. All rights reserved.</p>
-        <ul class="list-unstyled d-flex">
-          <li class="ms-3"><a class="link-dark" href="#"><svg class="bi" width="24" height="24">
-                <use xlink:href="#twitter"></use>
-              </svg></a></li>
-          <li class="ms-3"><a class="link-dark" href="#"><svg class="bi" width="24" height="24">
-                <use xlink:href="#instagram"></use>
-              </svg></a></li>
-          <li class="ms-3"><a class="link-dark" href="#"><svg class="bi" width="24" height="24">
-                <use xlink:href="#facebook"></use>
-              </svg></a></li>
-        </ul>
-      </div>
+            <div class="border-top mt-4 pt-4 d-flex flex-wrap justify-content-between text-secondary small">
+                <span>© {{ year }} Все права защищены</span>
+                <span>Сделано на Laravel + Vue</span>
+            </div>
+        </div>
     </footer>
 </template>
 
 <script>
 export default {
-  name: "footermenu",
-  mounted() {
-    console.log('Component footermenu mounted.');
-  }
+    name: 'TheFooter',
+    computed: {
+        year() {
+            return new Date().getFullYear();
+        },
+    },
 };
 </script>
-    
-<style scoped>
-footer {
-  /* Чтобы footer не уменьшался */
-  flex-shrink: 0;
-}
-</style>
