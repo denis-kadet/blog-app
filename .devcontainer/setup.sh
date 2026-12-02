@@ -29,11 +29,12 @@ echo "==> Зависимости"
 [ -d vendor ] || composer install --no-interaction --prefer-dist
 [ -d node_modules ] || npm install
 
-echo "==> Фронтенд"
+echo "==> Фронтенд (Vite)"
 if [ "${NODE_ENV:-development}" = "production" ]; then
-    npm run prod
+    npm run build
 else
-    npm run dev
+    # npm run dev поднимает dev-сервер и блокирует терминал — для setup нужна разовая сборка
+    npm run build
 fi
 
 echo "==> Симлинк хранилища"
