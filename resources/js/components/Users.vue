@@ -29,7 +29,7 @@ export default {
         getUsers() {
             axios.get(r("users.index"))
                 .then((response) => {
-                    this.users = response.data.data
+                    this.users = response.data.data.items
                 }).catch((error) => {
                     console.log(error.response);
                 });

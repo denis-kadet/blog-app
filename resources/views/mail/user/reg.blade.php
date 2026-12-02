@@ -1,15 +1,9 @@
 @component('mail::message')
-# Introduction
+# Здравствуйте, {{ $user->firstname ?: $user->nickname }}!
 
+Спасибо за регистрацию на **{{ config('app.name') }}**.
 
-{{ print_r($user); }}
-
-
-The body of your message.
-
-@component('mail::button', ['url' => ''])
-Button Text
-@endcomponent
+Ваш логин: {{ $user->email }}
 
 Thanks,<br>
 {{ config('app.name') }}

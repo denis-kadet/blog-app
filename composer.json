@@ -18,12 +18,13 @@
         "laravel/ui": "^4.1.1"
     },
     "require-dev": {
-        "spatie/laravel-ignition": "^1.5.2",
         "fakerphp/faker": "^1.23.0",
+        "itsgoingd/clockwork": "^5.2",
         "laravel/sail": "^1.19",
         "mockery/mockery": "^1.4.4",
         "nunomaduro/collision": "^v6.2.1",
-        "phpunit/phpunit": "^9.5.10"
+        "phpunit/phpunit": "^9.5.10",
+        "spatie/laravel-ignition": "^1.5.2"
     },
     "autoload": {
         "psr-4": {

@@ -13,6 +13,9 @@ Homestead.yaml
 npm-debug.log
 yarn-error.log
 /.idea
+/storage/clockwork
+.devcontainer/docker-compose-fix/bin/
+.dsh-tmp/
+.dsh-compat/
 /.vscode
 public/js/app.js
-notice.php

@@ -1,11 +1,13 @@
 <x-mail::message>
-# Introduction
+# Новая заявка с формы обратной связи
 
-Отправляем данные сообщение пользователю, кто отправил заявку в форме обратной связи
+**Имя:** {{ $contact->firstname }} {{ $contact->lastname }}
 
-<x-mail::button :url="''">
-Button Text
-</x-mail::button>
+**Email:** {{ $contact->email }}
+
+**Телефон:** {{ $contact->telephone }}
+
+**Сообщение:** {{ $contact->descr }}
 
 Thanks,<br>
 {{ config('app.name') }}

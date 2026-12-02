@@ -1,11 +1,12 @@
 {
-    "signup": "api_v1\/signup",
-    "login": "api_v1\/login",
-    "users.index": "api_v1\/users",
-    "users.store": "api_v1\/users",
-    "users.show": "api_v1\/users\/{user}",
-    "users.update": "api_v1\/users\/{user}",
-    "users.destroy": "api_v1\/users\/{user}",
-    "logout": "api_v1\/logout",
-    "contacts": "api_v1\/contacts"
+    "signup": "api_v1/signup",
+    "login": "api_v1/login",
+    "users.index": "api_v1/users",
+    "users.store": "api_v1/users",
+    "users.show": "api_v1/users/{user}",
+    "users.update": "api_v1/users/{user}",
+    "users.destroy": "api_v1/users/{user}",
+    "users.updateavatar": "api_v1/users/avatar",
+    "logout": "api_v1/logout",
+    "contacts": "api_v1/contacts"
 }

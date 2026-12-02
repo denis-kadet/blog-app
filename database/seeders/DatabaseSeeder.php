@@ -2,6 +2,8 @@
 
 namespace Database\Seeders;
 
+use App\Models\Post;
+use App\Models\User;
 use Illuminate\Database\Seeder;
 
 class DatabaseSeeder extends Seeder
@@ -13,6 +15,24 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
-        // \App\Models\User::factory(10)->create();
+        $this->call([
+            UserSeeder::class,
+            PostSeeder::class,
+        ]);
+
+        // Тестовый администратор для локальной разработки.
+        $admin = User::factory()->create([
+            'nickname' => 'admin',
+            'firstname' => 'Admin',
+            'lastname' => 'Adminov',
+            'email' => 'admin@example.com',
+            'admin' => true,
+            'active' => true,
+        ]);
+        $admin->forceFill([
+            'password' => \Illuminate\Support\Facades\Hash::make('Password1!'),
+        ])->save();
+
+        Post::factory()->count(5)->for($admin)->create();
     }
 }

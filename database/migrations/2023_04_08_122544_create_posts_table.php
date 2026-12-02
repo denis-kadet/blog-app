@@ -25,12 +25,13 @@ class CreatePostsTable extends Migration
 
             $table->date('publushed_at')->nullable();
 
-            $table->text('title', 200);
+            $table->string('title', 200);
             $table->longText('content');
 
-            $table->text('slug', 50);
-            $table->integer('count_view');
+            $table->string('slug', 50)->unique();
+            $table->unsignedInteger('count_view')->default(0);
 
+            $table->index(['user_id', 'publushed_at']);
             $table->timestamps();
         });
     }

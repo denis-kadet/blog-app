@@ -14,15 +14,19 @@ try {
 
 window.axios = require('axios');
 window.axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
+window.axios.defaults.headers.common['Accept'] = 'application/json';
 axios.defaults.withCredentials = true;
 
+const apiToken = localStorage.getItem('api_token');
+if (apiToken) {
+    axios.defaults.headers.common['Authorization'] = `Bearer ${apiToken}`;
+}
+
 //если попытатся подсунуть левый токен то его удаляем
-window.axios.interceptors.response.use({}, err => {
-    if (err.response.status === 401 || err.response.status === 419) {
-        const token = localStorage.getItem('x_xsrf_token');
-        if (token) {
-            localStorage.removeItem('x_xsrf_token');
-        }
+window.axios.interceptors.response.use(response => response, err => {
+    if (err.response && (err.response.status === 401 || err.response.status === 419)) {
+        localStorage.removeItem('api_token');
+        delete axios.defaults.headers.common['Authorization'];
         router.push({ name: 'AuthLogin' });
     }
 })

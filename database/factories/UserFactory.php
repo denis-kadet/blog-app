@@ -15,13 +15,13 @@ class UserFactory extends Factory
     public function definition()
     {
         return [
-            'nickname' => $this->faker->word(),
+            'nickname' => $this->faker->unique()->bothify('user####??'),
             'firstname' => $this->faker->firstName(),
             'lastname' => $this->faker->lastName(),
             'avatar' => $this->faker->imageUrl(640, 480, 'animals', true),
             'email' => $this->faker->unique()->safeEmail(),
             'email_verified_at' => now(),
-            'telephone' => $this->faker->ean13(),
+            'telephone' => $this->faker->numerify('79#########'),
             'description' => $this->faker->paragraph(),
             'location' => $this->faker->country(),
             'active' => $this->faker->boolean(),

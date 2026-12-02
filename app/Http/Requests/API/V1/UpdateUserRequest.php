@@ -3,8 +3,6 @@
 namespace App\Http\Requests\API\V1;
 
 use App\Rules\Phone;
-use Illuminate\Http\Request;
-use App\Rules\FileSizeAvatar;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Foundation\Http\FormRequest;
@@ -18,7 +16,7 @@ class UpdateUserRequest extends FormRequest
      */
     public function authorize()
     {
-        return true;
+        return (bool) $this->user();
     }
 
     /**
@@ -26,33 +24,36 @@ class UpdateUserRequest extends FormRequest
      *
      * @return array
      */
-    public function rules(Request $request)
+    public function rules()
     {
-        $user = $request->user();
+        /** @var \App\Models\User|null $user */
+        $user = $this->user();
+
         return [
-            'firstname' => 'nullable|string|max:20|bail',
-            'lastname' => 'nullable|string|max:30|bail',
+            'nickname' => ['sometimes', 'string', 'max:50', Rule::unique('users', 'nickname')->ignore($user?->id), 'bail'],
+            'firstname' => ['nullable', 'string', 'max:20', 'bail'],
+            'lastname' => ['nullable', 'string', 'max:30', 'bail'],
 
-            'email' => ['nullable','max:50','bail', Rule::unique('users', 'email')->ignore($user->id)],//TODO разобраться spoof and dns
-            'telephone' => ['nullable',new Phone ,Rule::unique('users', 'telephone')->ignore($user->id),'string','max:15','bail'],
+            'email' => ['nullable', 'email', 'max:50', Rule::unique('users', 'email')->ignore($user?->id), 'bail'],
+            'telephone' => ['nullable', new Phone, Rule::unique('users', 'telephone')->ignore($user?->id), 'string', 'max:15', 'bail'],
 
-            'gender' => 'nullable|in:F,M,N|bail',
-            'birtday' => 'nullable|date_format:m/d/Y|bail',
-            
-            'avatar' => ['nullable', 'file', new FileSizeAvatar,'mimes:png,jpg,webp,svg', 'max:2048','bail'],
+            'gender' => ['nullable', 'in:F,M,N', 'bail'],
+            'birtday' => ['nullable', 'date_format:Y-m-d', 'before:today', 'bail'],
 
-            'description' => 'nullable|string|max:500|bail',
-            'location' => 'nullable|string|max:255|bail',
+            'avatar' => ['nullable', 'file', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048', 'bail'],
 
-            'password' => ['nullable','string','max:255',Password::min(8)->mixedCase()->numbers()->symbols()->uncompromised(),'bail'],
-            'password_confirm' => 'nullable|string|same:password'
+            'description' => ['nullable', 'string', 'max:500', 'bail'],
+            'location' => ['nullable', 'string', 'max:255', 'bail'],
+
+            'password' => ['nullable', 'string', 'max:255', Password::min(8)->mixedCase()->numbers()->symbols()->uncompromised(), 'bail'],
+            'password_confirm' => ['nullable', 'required_with:password', 'string', 'same:password'],
         ];
     }
-    
+
     /**
      * messages
      *
-     * @return void
+     * @return array
      */
     public function messages()
     {
@@ -69,21 +70,24 @@ class UpdateUserRequest extends FormRequest
 
             'password.max' => 'Название не может быть более 255 символов',
             'password_confirm.same' => 'Пароли не совпадают',
-            'password_confirm.required' => 'Обязательное поле',
+            'password_confirm.required_with' => 'Подтвердите пароль',
 
-            'avatar.mimes' => 'Тип изображения должен быть png,jpg,webp,svg',
-            'avatar.max' => 'Название изображения больше 2048 символов',
+            'avatar.image' => 'Файл должен быть изображением',
+            'avatar.mimes' => 'Тип изображения должен быть png, jpg, webp',
+            'avatar.max' => 'Размер изображения не должен превышать 2 МБ',
             'avatar.file' => ':Attribute должен быть файл',
 
             'nickname.unique' => 'Данный никнейм существует',
             'email.unique' => 'Данный Email зарегистрированный',
-            
+
             'nickname.required' => 'Обязательное поле',
             'email.required' => 'Обязательное поле',
             'email.max' => 'Email не больше 50 символов',
+            'email.email' => 'Введите корректный адрес Email',
             'password.required' => 'Обязательное поле',
 
-            'birtday.date_format' => ':Attribute не соответствует формату :format.'
+            'birtday.date_format' => ':Attribute не соответствует формату :format.',
+            'birtday.before' => 'Дата рождения должна быть в прошлом',
         ];
     }
 }

@@ -11,16 +11,15 @@ class ContactNotification extends Notification
 {
     use Queueable;
 
-    protected $store;
-    protected $email = 'den@mail.ru';
+    protected $contact;
     /**
      * Create a new notification instance.
      *
      * @return void
      */
-    public function __construct($store)
+    public function __construct($contact)
     {
-        $this->store = $store;
+        $this->contact = $contact;
     }
 
     /**
@@ -43,7 +42,9 @@ class ContactNotification extends Notification
     public function toMail($notifiable)
     {
         
-        return (new MailMessage)->markdown('mail/contact/contact', ['store' => $this->store]);
+        return (new MailMessage)
+            ->subject('Новая заявка с формы обратной связи')
+            ->markdown('mail.contact.contact', ['contact' => $this->contact]);
     }
 
     /**
