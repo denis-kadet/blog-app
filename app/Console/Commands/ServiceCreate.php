@@ -11,7 +11,7 @@ class ServiceCreate extends GeneratorCommand
      *
      * @var string
      */
-    protected $name = 'make:service {name}';
+    protected $name = 'make:service';
     /**
      * The console command description.
      *

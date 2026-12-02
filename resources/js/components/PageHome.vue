@@ -1,14 +1,14 @@
 <template>
-    <webbase-card></webbase-card>
+    <HomeCarousel></HomeCarousel>
 </template>
       
     
 <script>
-import BaseCard from './BaseCard';
+import HomeCarousel from './HomeCarousel.vue';
 export default {
     name: "PageHome",
     components: {
-        'webbase-card': BaseCard,
+        'HomeCarousel': HomeCarousel,
     },
 };
 </script>

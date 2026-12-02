@@ -56,7 +56,7 @@ export default {
                         if (!response.data.success) {
                             this.error = response.data.message;
                         }
-                        localStorage.setItem('x_xsrf_token', response.config.headers['X-XSRF-TOKEN']);
+                        localStorage.setItem('api_token', response.data.data.token);
                         this.$router.push('/');
                     }).catch(errors => {
                         console.log(errors.response);

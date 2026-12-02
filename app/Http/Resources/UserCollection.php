@@ -14,7 +14,9 @@ class UserCollection extends ResourceCollection
      */
     public function toArray($request)
     {
-        //['rest' => $this->collection] и можем добавлять еще данные в коллекцию 
-        return parent::toArray($request);
+        // ['rest' => $this->collection] и можем добавлять еще данные в коллекцию
+        return [
+            'items' => parent::toArray($request),
+        ];
     }
 }

@@ -1,14 +1,6 @@
-import Vue from 'vue';
-import VueRouter from 'vue-router';
+import { createApp } from 'vue';
+import App from './components/App.vue';
 import router from './router';
-import App from './components/App';
+import './bootstrap';
 
-require('./bootstrap');
-
-Vue.use(VueRouter);
-
-const app = new Vue({
-    el: '#app',
-    render: h => h(App),
-    router
-})
+createApp(App).use(router).mount('#app');

@@ -3,36 +3,23 @@
 namespace App\Http\Controllers\API\V1;
 
 use App\Models\User;
-use League\Flysystem\Util;
+use App\Services\UserService;
 use App\Http\Controllers\Controller;
-use Illuminate\Support\Facades\Storage;
-use App\Http\Requests\API\V1\UpdateUserRequest;
-use Illuminate\Support\Facades\File; 
+use App\Http\Resources\UserResource;
+use App\Http\Requests\API\V1\UpdateAvatarRequest;
 
 class UpdateAvatar extends Controller
 {
     /**
-     * Handle the incoming request.
-     *
-     * @param  \Illuminate\Http\Request  $request
-     * @return \Illuminate\Http\Response
+     * Обновление аватарки текущего пользователя.
      */
-    public function __invoke(UpdateUserRequest $request, $id)
+    public function __invoke(UpdateAvatarRequest $request, UserService $userService)
     {
-        
-        $result = User::findorFail($id);
-       
-        if($request->hasfile('avatar')){
-            //удаляем изображения, а затем добавляем новый
-            File::delete(public_path($result->avatar));
-            $path = $request->file('avatar')->store('uploads/avatar', 'public');
-            $path_normalize = Util::normalizePath($path);
-            $result->avatar = Storage::url($path_normalize);
-        }
-        if(!$result->save()){
-            return response()->json(['status' => 404, 'update' => 'failed'], 404);
-        }
+        /** @var User $user */
+        $user = $request->user();
 
-        return response()->json(['status' => 200, 'update' => 'success', 'data' => $result], 200);
+        $result = $userService->updateUser(['avatar' => $request->file('avatar')], $user);
+
+        return response()->json(['status' => 200, 'update' => 'success', 'data' => new UserResource($result)], 200);
     }
 }

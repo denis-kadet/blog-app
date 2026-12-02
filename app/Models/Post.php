@@ -17,28 +17,20 @@ class Post extends Model
      * @var array
      */
     protected $fillable = [
+        'user_id',
         'title',
         'content',
         'slug',
-        'slug',
+        'publushed_at',
+        'count_view',
     ];
-    
-    /**
-     * dates
-     * мягкое удаление
-     * @var array
-     */
-    protected $dates = ['deleted_at'];
 
     /**
      * hidden
      *
      * @var array
      */
-    protected $hidden = [
-        'password',
-        'remember_token',
-    ];
+    protected $hidden = [];
 
     /**
      * casts
@@ -47,6 +39,7 @@ class Post extends Model
      */
     protected $casts = [
         'publushed_at' => 'datetime',
+        'count_view' => 'integer',
     ];
 
     /**
@@ -54,9 +47,8 @@ class Post extends Model
      *
      * @return BelongsTo
      */
-    public  function user(): BelongsTo
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }
-
 }

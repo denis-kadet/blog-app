@@ -1,16 +1,17 @@
-import VueRouter from 'vue-router';
+import { createRouter, createWebHistory } from 'vue-router';
 
-const router = new VueRouter({
+const router = createRouter({
+    history: createWebHistory(),
     routes: [
         {
             path: '/',
             name: 'PageHome',
-            component: () => import('./components/PageHome'),
+            component: () => import('./components/PageHome.vue'),
         },
         {
             path: '/login',
             name: 'AuthLogin',
-            component: () => import('./components/AuthLogin'),
+            component: () => import('./components/AuthLogin.vue'),
         },
         {
             path: '/logout',
@@ -19,52 +20,37 @@ const router = new VueRouter({
         {
             path: '/singup',
             name: 'AuthSingup',
-            component: () => import('./components/AuthSingup'),
+            component: () => import('./components/AuthSingup.vue'),
         },
         {
             path: '/users',
             name: 'PageUsers',
-            component: () => import('./components/Users'),
+            component: () => import('./components/Users.vue'),
         },
         {
             path: '/contacts',
             name: 'PageContacts',
-            component: () => import('./components/PageContacts'),
+            component: () => import('./components/PageContacts.vue'),
         },
         {
             path: '/about',
             name: 'PageAbout',
-            component: () => import('./components/PageAbout'),
+            component: () => import('./components/PageAbout.vue'),
         },
         {
             path: '/team',
             name: 'PageTeam',
-            component: () => import('./components/PageTeam'),
+            component: () => import('./components/PageTeam.vue'),
         },
     ],
-    mode: 'history'
 });
 
-//сюда надо добавлять роуты, которым нужен доступ через мидлвея
-// router.beforeEach((to, from, next) => {
-//     const token = localStorage.getItem('x_xsrf_token');
-//     if (!token) {
-//         if (to.name === 'AuthLogin' || to.name === 'AuthSingup') {
-//             return next();
-//         } else {
-//             return next({
-//                 name: 'AuthLogin'
-//             })
-//         }
+// сюда надо добавлять роуты, которым нужен доступ через middleware
+// router.beforeEach((to, from) => {
+//     const token = localStorage.getItem('api_token');
+//     if (!token && to.name !== 'AuthLogin' && to.name !== 'AuthSingup') {
+//         return { name: 'AuthLogin' };
 //     }
-    
-//     if (token && to.name === 'AuthLogin' || to.name === 'AuthSingup') {
-//             return next({
-//                 name: 'PageHome'
-//             })
-//     }
+// });
 
-//     next();
-// })
-
-export default router
+export default router;

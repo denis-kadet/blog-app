@@ -9,8 +9,8 @@
 </template>
 
 <script>
-import header from './TheHeader';
-import footer from './TheFooter';
+import header from './TheHeader.vue';
+import footer from './TheFooter.vue';
 
 export default {
     name: 'App',

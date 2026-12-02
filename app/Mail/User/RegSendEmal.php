@@ -2,7 +2,6 @@
 
 namespace App\Mail\User;
 
-use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
@@ -12,7 +11,7 @@ class RegSendEmal extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
-    protected $user;
+    public $user;
     /**
      * Create a new message instance.
      *
