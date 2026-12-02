@@ -71,13 +71,14 @@ export default {
   },
   methods: {
     getToken() {
-      this.token = localStorage.getItem('x_xsrf_token');
+      this.token = localStorage.getItem('api_token');
     },
     logout() {
       axios.post(r('logout'))
         .then(res => {
           console.log(res);
-          localStorage.removeItem('x_xsrf_token');
+          localStorage.removeItem('api_token');
+          delete axios.defaults.headers.common['Authorization'];
           //TODO! так как в boostrap.js указал переадрисацию то получается задвоение редериктов
           this.$router.push({ name: 'AuthLogin' });
         }).catch((error) => {

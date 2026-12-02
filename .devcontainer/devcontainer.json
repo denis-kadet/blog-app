@@ -6,7 +6,9 @@
 	],
 	"service": "laravel.test",
 	"workspaceFolder": "/var/www/html",
-	"settings": {},
+	"settings": {
+		"dev.containers.dockerComposePath": "${workspaceFolder}/.devcontainer/docker-compose-fix/docker-compose"
+	},
 	"customizations": {
 		"vscode": {
 			"extensions": [
@@ -19,7 +21,7 @@
 		}
 	},
 	"remoteUser": "sail",
-	"postCreateCommand": "chown -R 1000:1000 /var/www/html"
+	"postCreateCommand": "chown -R 1000:1000 /var/www/html && bash .devcontainer/setup.sh"
 	// "forwardPorts": [],
 	// "runServices": [],
 	// "shutdownAction": "none",

@@ -11,7 +11,7 @@ class RegSendEmal extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
 
-    protected $user;
+    public $user;
     /**
      * Create a new message instance.
      *

@@ -18,12 +18,13 @@ return new class extends Migration
 
             $table->string('lastname', 50)->nullable();
             $table->string('firstname', 20);
-            $table->string('email', 50)->nullable();
+            $table->string('email', 50)->nullable()->index();
             $table->string('telephone', 15)->nullable();
-            $table->string('descr', 500);
-            $table->jsonb('services');
+            $table->string('descr', 500)->nullable();
+            $table->json('services')->nullable();
 
             $table->timestamps();
+            $table->index('created_at');
         });
     }
 

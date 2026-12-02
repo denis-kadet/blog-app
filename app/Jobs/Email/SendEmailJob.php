@@ -12,7 +12,6 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Contracts\Queue\ShouldBeUnique;
 
 class SendEmailJob implements ShouldQueue
 {
@@ -38,12 +37,25 @@ class SendEmailJob implements ShouldQueue
      */
     public function handle()
     {
+        if (!class_exists(\Redis::class)) {
+            $this->send();
+
+            return;
+        }
+
         Redis::throttle('my-mailtrap')->allow(2)->every(1)->then(function (){
-            $recipient = $this->user['email'];
-            Mail::to($recipient)->send(new RegSendEmal($this->user));
-            Log::info('Emailed order ' . $recipient);
+            $this->send();
         }, function () {
             return $this->release(2);
         });
+    }
+
+    private function send(): void
+    {
+        $recipient = $this->user->email;
+
+        Mail::to($recipient)->send(new RegSendEmal($this->user));
+
+        Log::info('Emailed order ' . $recipient);
     }
 }

@@ -2,80 +2,90 @@
 
 namespace App\Http\Controllers\API\V1;
 
+use Exception;
 use App\Models\User;
-use Illuminate\Http\Request;
-use App\Services\userService;
+use App\Services\UserService;
 use App\Jobs\Email\SendEmailJob;
-use Laravel\Sanctum\HasApiTokens;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Resources\LoginResource;
+use Illuminate\Validation\ValidationException;
 use App\Http\Requests\API\V1\LoginUserRequest;
 use App\Http\Requests\API\V1\StoreUserRequest;
 
 class AuthController extends Controller
 {
-    use HasApiTokens;
-    //TODO переименовать на signUpAuth
+    /**
+     * Регистрация.
+     */
     public function sign_up(StoreUserRequest $request, UserService $userService)
     {
         try {
             $user = $userService->storeUser($request);
             $token = $user->createToken('apiToken')->plainTextToken;
 
-            SendEmailJob::dispatch($user);//->onConnection('redis')->onQueue('default');
-            //Mail::to($user['email'])->queue(new RegSendEmal($user));
-            
-            return response()->json(['status' => 201, 'created' => 'success', 'data' => $user, 'token' =>  $token], 201);
+            SendEmailJob::dispatch($user);
+
+            return response()->json([
+                'status' => 201,
+                'created' => 'success',
+                'data' => new LoginResource($user),
+                'token' => $token,
+            ], 201);
         } catch (Exception $e) {
             return response()->json(['status' => 422, 'errors' => $e->getMessage()], 422);
         }
     }
-    //TODO переименовать на loginAuth
+
+    /**
+     * Авторизация.
+     *
+     * Вход по логину/паролю возвращает персональный API-токен (Bearer).
+     * Если запрос пришёл из SPA с cookie-сессией (Sanctum stateful), сессия
+     * дополнительно обновляется.
+     */
     public function login(LoginUserRequest $request)
     {
-        try{
+        try {
             $data = $request->validated();
 
             if (!Auth::attempt($data)) {
                 return response()->json(['status' => 403, 'success' => 'false', 'errors' => 'Неверный email или пароль'], 403);
             }
 
-            //генерирует новую сессию, чтобы предовратить фиксацию сессии
-            $request->session()->regenerate();
-
-            $user_arr = User::where('email', $data['email'])->first();
-
-            if(!$user_arr){
-                return response()->json(['status' => 403, 'success' => 'false', 'errors' => 'Неверный email или пароль'], 403);
+            // Генерируем новую сессию, чтобы предотвратить фиксацию сессии.
+            if ($request->hasSession()) {
+                $request->session()->regenerate();
             }
-            
-            $user = new LoginResource(User::findOrFail($user_arr->id));
-    
+
+            /** @var User $user */
+            $user = Auth::user();
             $token = $user->createToken('apiToken')->plainTextToken;
-    
+
             $res = [
-                'user' => $user,
-                'token' => $token
+                'user' => new LoginResource($user),
+                'token' => $token,
             ];
+
             return response()->json(['status' => 201, 'success' => 'true', 'data' => $res], 201);
-        }catch (Exception $e) {
+        } catch (ValidationException $e) {
+            throw $e;
+        } catch (Exception $e) {
             return response()->json(['status' => 422, 'success' => 'false', 'errors' => $e->getMessage()], 422);
         }
     }
-    
-    //TODO переименовать на logoutAuth
-    public function logout(Request $request)
+
+    /**
+     * Выход: отзываем все токены пользователя.
+     */
+    public function logout()
     {
-        
         try {
             auth()->user()->tokens()->delete();
 
-            $request->session()->invalidate();
-
             return response()->json(['status' => 205, 'success' => 'true', 'message' => 'Токен отозван'], 205);
         } catch (Exception $e) {
-            return response()->json(['status' => 404, 'errors' => $e], 404);
+            return response()->json(['status' => 404, 'errors' => $e->getMessage()], 404);
         }
     }
 }

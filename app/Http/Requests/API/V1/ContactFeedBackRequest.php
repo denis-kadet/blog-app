@@ -25,21 +25,21 @@ class ContactFeedBackRequest extends FormRequest
     public function rules()
     {
         return [
-            'firstname' => 'required|string|max:20|bail',
-            'lastname' => 'nullable|string|max:30|bail',
+            'firstname' => ['required', 'string', 'max:20', 'bail'],
+            'lastname' => ['nullable', 'string', 'max:30', 'bail'],
 
-            'email' => ['required','max:50','bail'],//TODO разобраться spoof and dns
-            'telephone' => ['required',new Phone ,'string','max:15','bail'],
+            'email' => ['required', 'email', 'max:50', 'bail'],
+            'telephone' => ['required', 'string', new Phone, 'max:15', 'bail'],
 
-            'descr' => 'nullable|string|max:500|bail',
-            'services' => 'json|bail'
+            'descr' => ['nullable', 'string', 'max:500', 'bail'],
+            'services' => ['nullable', 'json', 'bail'],
         ];
     }
-    
+
     /**
      * messages
      *
-     * @return void
+     * @return array<string, string>
      */
     public function messages()
     {
@@ -53,10 +53,12 @@ class ContactFeedBackRequest extends FormRequest
             'telephone.required' => 'Обязательное поле',
 
             'descr.max' => 'Название не может быть более 500 символов',
-            
+
             'email.required' => 'Обязательное поле',
+            'email.email' => 'Введите корректный адрес Email',
             'email.max' => 'Email не больше 50 символов',
 
+            'services.json' => 'Поле services должно быть JSON',
         ];
     }
 }

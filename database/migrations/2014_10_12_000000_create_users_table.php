@@ -23,7 +23,7 @@ class CreateUsersTable extends Migration
             
             $table->string('email', 50)->unique();
             $table->timestamp('email_verified_at')->nullable();
-            $table->string('telephone', 15)->nullable();
+            $table->string('telephone', 15)->nullable()->index();
 
             $table->string('description', 500)->nullable();
             $table->string('location')->nullable();

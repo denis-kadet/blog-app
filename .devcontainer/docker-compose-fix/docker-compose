@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+#
+# Обёртка вокруг docker-compose для VS Code Dev Containers.
+#
+# Зачем: в системе стоит старый docker-compose 1.29 (Python), который в связке
+# с docker-py 5.0.3 + requests 2.34 падает с
+#   "Not supported URL scheme http+docker"
+# Dev Containers вызывает именно `docker-compose`, поэтому подменяем его на
+# compose v2 из bin/ (скачать: см. .devcontainer/docker-compose-fix/README.md).
+#
+# Реальная сборка идёт по unix-сокету явно (DOCKER_HOST), чтобы не зависеть
+# от неверного вычисления хоста в python-библиотеке.
+# Сборка выполняется legacy-builder'ом: он не пишет в read-only ~/.docker/buildx.
+
+set -euo pipefail
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REAL="$DIR/bin/docker-compose"
+
+if [ ! -x "$REAL" ]; then
+    echo "ОШИБКА: не найден $REAL" >&2
+    echo "Скачайте compose v2: см. $DIR/README.md" >&2
+    exit 1
+fi
+
+export DOCKER_HOST="${DOCKER_HOST:-unix:///var/run/docker.sock}"
+export DOCKER_BUILDKIT="${DOCKER_BUILDKIT:-0}"
+
+exec "$REAL" "$@"

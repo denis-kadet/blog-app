@@ -3,11 +3,9 @@
 namespace App\Http\Requests\API\V1;
 
 use App\Rules\Phone;
-use App\Rules\FileSizeAvatar;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\Request;
 
 class StoreUserRequest extends FormRequest
 {
@@ -26,31 +24,30 @@ class StoreUserRequest extends FormRequest
      *
      * @return array
      */
-    public function rules(Request $request)
+    public function rules()
     {
-        // dump($request->telephone);
         return [
-            'nickname' => 'required|regex:/^[a-zA-Z][a-zA-Z0-9]{5,50}$/u|string|unique:users|max:50|bail',
-            'firstname' => 'nullable|regex:/^[a-zA-Zа-яА-Я]+$/u|string|max:20|bail',
-            'lastname' => 'nullable|regex:/^[a-zA-Zа-яА-Я]+$/u|string|max:30|bail',
+            'nickname' => ['required', 'regex:/^[a-zA-Z][a-zA-Z0-9]{5,50}$/u', 'string', 'unique:users', 'max:50', 'bail'],
+            'firstname' => ['nullable', 'regex:/^[a-zA-Zа-яА-Я]+$/u', 'string', 'max:20', 'bail'],
+            'lastname' => ['nullable', 'regex:/^[a-zA-Zа-яА-Я]+$/u', 'string', 'max:30', 'bail'],
 
-            'gender' => 'nullable|in:F,M,N|bail',
-            'birtday' => 'nullable|date|bail',
-            
-            'avatar' => ['nullable', 'file', new FileSizeAvatar,'mimes:png,jpg,webp,svg', 'max:2048','bail'],
-            'email' => 'required|email|string|unique:users|max:50|bail',//TODO разобраться spoof and dns
-            'telephone' => ['nullable',new Phone ,Rule::unique('users', 'telephone'),'string','max:15','bail'],
-            'description' => 'nullable|string|max:500|bail',
-            'location' => 'nullable|string|max:255|bail',
+            'gender' => ['nullable', 'in:F,M,N', 'bail'],
+            'birtday' => ['nullable', 'date_format:Y-m-d', 'before:today', 'bail'],
 
-            'password' => ['required','string','max:255',Password::min(8)->mixedCase()->mixedCase()->symbols()->uncompromised(),'bail'],
-            'password_confirm' => 'required|string|same:password'
+            'avatar' => ['nullable', 'file', 'image', 'mimes:png,jpg,jpeg,webp', 'max:2048', 'bail'],
+            'email' => ['required', 'email', 'string', 'unique:users', 'max:50', 'bail'],
+            'telephone' => ['nullable', new Phone, Rule::unique('users', 'telephone'), 'string', 'max:15', 'bail'],
+            'description' => ['nullable', 'string', 'max:500', 'bail'],
+            'location' => ['nullable', 'string', 'max:255', 'bail'],
+
+            'password' => ['required', 'string', 'max:255', Password::min(8)->mixedCase()->numbers()->symbols()->uncompromised(), 'bail'],
+            'password_confirm' => ['required', 'string', 'same:password'],
         ];
     }
 
     public function messages()
     {
-        return[
+        return [
             'nickname.max' => 'Никнейм не может быть более 50 символов',
             'firstname.max' => 'Название не может быть более 20 символов',
             'lastname.max' => 'Название не может быть более 30 символов',
@@ -58,7 +55,8 @@ class StoreUserRequest extends FormRequest
             'firstname.regex' => 'Только буквы',
             'nickname.regex' => 'Только латинские буквы',
 
-            'birtday.date' => 'Не верный формат даты рождения',
+            'birtday.date_format' => 'Не верный формат даты рождения',
+            'birtday.before' => 'Дата рождения должна быть в прошлом',
 
             'telephone.unique' => 'Данный номер телефона уже используется. Введите другой номер',
             'telephone.max' => 'Название не может быть более 15 символов',
@@ -71,17 +69,18 @@ class StoreUserRequest extends FormRequest
             'password_confirm.same' => 'Пароли не совпадают',
             'password_confirm.required' => 'Обязательное поле',
 
-            'avatar.mimes' => 'Тип изображения должен быть png,jpg,webp,svg',
-            'avatar.max' => 'Название изображения больше 2048 символов',
+            'avatar.image' => 'Файл должен быть изображением',
+            'avatar.mimes' => 'Тип изображения должен быть png, jpg, webp',
+            'avatar.max' => 'Размер изображения не должен превышать 2 МБ',
             'avatar.file' => ':Attribute должен быть файл',
 
             'nickname.unique' => 'Данный никнейм существует',
             'email.unique' => 'Данный Email уже зарегистрирован',
-            
+
             'nickname.required' => 'Обязательное поле',
             'email.required' => 'Обязательное поле',
+            'email.email' => 'Введите корректный адрес Email',
             'email.max' => 'Email не больше 50 символов',
-            'email' => 'Введите корректный адрес Email',
             'password.required' => 'Обязательное поле',
         ];
     }
