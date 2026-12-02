@@ -1,7 +1,7 @@
 /node_modules
 /public/hot
+/public/build
 /public/storage
-/public/js
 /storage/*.key
 /vendor
 .env
@@ -18,4 +18,3 @@ yarn-error.log
 .dsh-tmp/
 .dsh-compat/
 /.vscode
-public/js/app.js

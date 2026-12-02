@@ -15,7 +15,7 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('{any}', function () {
     return view('index');
-})->where('any', '.*');
+})->where('any', '^(?!api_v1|api/|up$|_ignition|__clockwork|horizon|telescope|storage/).*$');
 
 // Auth::routes();
 

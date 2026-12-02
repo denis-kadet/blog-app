@@ -4,7 +4,7 @@
       
     
 <script>
-import HomeCarousel from './HomeCarousel';
+import HomeCarousel from './HomeCarousel.vue';
 export default {
     name: "PageHome",
     components: {
