@@ -99,8 +99,10 @@ npm run preview    # локальный предпросмотр собранн�
 | `vite.config.js` | конфигурация Vite (плагины Laravel и Vue) |
 | `resources/js/app.js` | точка входа: `createApp(App).use(router).mount('#app')` |
 | `resources/js/bootstrap.js` | axios, `api_token` из localStorage, перехватчик 401/419 |
-| `resources/js/router.js` | маршруты SPA (`/`, `/login`, `/singup`, `/users`, `/contacts`, `/about`, `/team`) |
-| `resources/js/components/` | Vue 3 SFC (`PageHome`, `AuthLogin`, `Users`, `PageContacts` и др.) |
+| `resources/js/router.js` | маршруты SPA (`/`, `/blog`, `/blog/:slug`, `/login`, `/singup`, `/users`, `/contacts`, `/about`, `/team`, 404) |
+| `resources/js/components/` | Vue 3 SFC (`PageHome`, `PageBlog`, `PagePost`, `PostCard`, `PageContacts` и др.) |
+| `resources/js/api/blog.js` | клиент API блога: `fetchPosts`, `fetchPost`, `fetchTags`, `errorMessage` |
+| `resources/js/markdown.js` | рендер Markdown (`marked`) + санитизация (`DOMPurify`) |
 | `resources/js/routes.json` | URL API для фронта, генерируется `php artisan route:json` |
 | `resources/sass/app.scss` | стили (Bootstrap 5 + `_variables.scss`) |
 
@@ -124,7 +126,7 @@ npm run preview    # локальный предпросмотр собранн�
 - **email:** `admin@example.com`
 - **пароль:** `Password1!`
 
-Плюс 50 случайных пользователей и постов.
+Плюс 6 демо-статей блога (Markdown, с тегами и осмысленными слагами) и 2 черновика.
 
 ## API
 
@@ -141,8 +143,24 @@ npm run preview    # локальный предпросмотр собранн�
 | DELETE | `/api_v1/users/{user}` | Мягкое удаление | admin |
 | POST | `/api_v1/users/avatar` | Загрузка аватарки текущего пользователя | auth |
 | POST | `/api_v1/contacts` | Форма обратной связи | все |
+| GET | `/api_v1/posts` | Лента статей: `q`, `tag`, `page`, `per_page` | все |
+| GET | `/api_v1/posts/{slug}` | Статья по слагу (+ счётчик просмотров) | все / черновик — автор или admin |
+| GET | `/api_v1/tags` | Теги с числом опубликованных статей | все |
+| POST | `/api_v1/posts` | Создать статью (`multipart` если с обложкой) | auth |
+| PUT/PATCH | `/api_v1/posts/{slug}` | Редактировать статью | автор / admin |
+| POST | `/api_v1/posts/{slug}/publish` | Переключить черновик ⇄ публикация | автор / admin |
+| DELETE | `/api_v1/posts/{slug}` | Мягкое удаление + удаление обложки | автор / admin |
 
 Авторизация: `Authorization: Bearer <token>`. Для SPA токен кладётся в `localStorage` под ключом `api_token` и подставляется в `resources/js/bootstrap.js`.
+
+**Блог**
+
+- Текст статей хранится в **Markdown** и рендерится на клиенте через `marked` + санитизация `DOMPurify` (`resources/js/markdown.js`). Свободный HTML из текста не может стать XSS.
+- Слаг генерируется транслитом из заголовка (`Str::slug`), дубли получают суффикс `-2`, `-3`.
+- `status`: `draft` | `published`. У черновиков `published_at = null`; при публикации без явной даты ставится текущее время.
+- Обложка — файл до 4 МБ (`png/jpg/webp`) в `storage/app/public/uploads/covers`, отдаётся через `/storage/...`.
+- Счётчик просмотров растёт не чаще раза в час на посетителя (ключ в кэше, Redis).
+- В списке статей полный `content` не отдаётся — только `excerpt`; `content` приходит в `GET /posts/{slug}`.
 
 ### Примеры
 
@@ -165,6 +183,22 @@ curl http://localhost:8000/api_v1/users -H 'Accept: application/json' -H "Author
 curl -X POST http://localhost:8000/api_v1/contacts \
   -H 'Content-Type: application/json' -H 'Accept: application/json' \
   -d '{"firstname":"Ivan","email":"ivan@example.com","telephone":"79998887766","descr":"Нужен сайт"}'
+
+# Статьи про Laravel
+curl 'http://localhost:8000/api_v1/posts?tag=laravel&per_page=5' -H 'Accept: application/json'
+
+# Одна статья
+curl http://localhost:8000/api_v1/posts/kak-ia-perevel-laravel-9-na-laravel-13-i-ne-sosel-s-uma \
+  -H 'Accept: application/json'
+
+# Создать опубликованную статью с обложкой и тегами
+curl -X POST http://localhost:8000/api_v1/posts \
+  -H "Accept: application/json" -H "Authorization: Bearer $TOKEN" \
+  -F 'title=Моя статья' \
+  -F 'content=Текст в **Markdown**' \
+  -F 'status=published' \
+  -F 'tags[]=Laravel' -F 'tags[]=PHP' \
+  -F 'cover=@cover.jpg'
 ```
 
 ## Права доступа
@@ -175,8 +209,12 @@ curl -X POST http://localhost:8000/api_v1/contacts \
 | Просмотр профиля | ✗ | свой | любой |
 | Редактирование профиля | ✗ | своего | любого |
 | Удаление пользователя | ✗ | ✗ | ✓ (кроме себя) |
+| Чтение опубликованных статей | ✓ | ✓ | ✓ |
+| Чтение черновика | ✗ | свой | любой |
+| Создание статьи | ✗ | ✓ | ✓ |
+| Редактирование / удаление статьи | ✗ | своей | любой |
 
-Права описаны в `app/Policies/UserPolicy.php`. Поля `admin` и `active` не входят в `$fillable` — эскалация прав через `PUT /users/{id}` невозможна.
+Права описаны в `app/Policies/UserPolicy.php` и `app/Policies/PostPolicy.php`. Поля `admin` и `active` не входят в `$fillable` — эскалация прав через `PUT /users/{id}` невозможна.
 
 ## Структура
 
@@ -184,20 +222,24 @@ curl -X POST http://localhost:8000/api_v1/contacts \
 bootstrap/app.php            конфигурация приложения (маршруты, middleware, исключения)
 bootstrap/providers.php      список провайдеров
 app/
-  Http/Controllers/API/V1/   AuthController, UserController, ContactController, UpdateAvatar
-  Http/Requests/API/V1/      валидация запросов
-  Http/Resources/            UserResource, LoginResource, UserCollection, PostResource
-  Policies/                  UserPolicy
-  Services/                  UserService (регистрация, профиль, аватарки)
+  Http/Controllers/API/V1/   AuthController, UserController, PostController, ContactController, UpdateAvatar
+  Http/Requests/API/V1/      валидация запросов (Store/UpdatePostRequest и др.)
+  Http/Resources/            UserResource, PostResource, PostCollection, TagResource, LoginResource
+  Models/                    User, Post, Tag, Contact
+  Policies/                  UserPolicy, PostPolicy
+  Services/                  UserService, PostService (слаги, обложки, теги, просмотры)
   Jobs/Email/SendEmailJob    письмо о регистрации через очередь
   Notifications/             уведомление о заявке с формы обратной связи
   Rules/                     Phone, FileSizeAvatar
 routes/api_v1.php            API
 routes/web.php               SPA catch-all
 resources/js/                Vue 3 SPA, routes.json генерируется `php artisan route:json`
+  api/blog.js                тонкий клиент API блога
+  markdown.js                рендер Markdown + DOMPurify
+  components/                PageHome, PageBlog, PagePost, PostCard, PageAbout, PageContacts, ...
 vite.config.js               сборка фронтенда
 database/migrations          схема БД
-tests/Feature                AuthTest, UserAccessTest, ContactTest
+tests/Feature                AuthTest, UserAccessTest, ContactTest, PostTest
 ```
 
 ## Тесты
@@ -206,8 +248,9 @@ tests/Feature                AuthTest, UserAccessTest, ContactTest
 ./vendor/bin/sail test        # или: php artisan test
 ```
 
-Тесты используют отдельную БД (`laravel_test`, создаётся скриптом из Sail) и `RefreshDatabase`.
-Текущее состояние: **22 теста / 58 утверждений**, все проходят на PHP 8.5 + Laravel 13.45.
+Тесты используют отдельную БД `testing` (её создаёт Sail при первом старте; параметры заданы в `phpunit.xml`), плюс `RefreshDatabase` — локальная база разработки не затрагивается.
+
+Текущее состояние: **47 тестов / 138 утверждений**, все проходят на PHP 8.5 + Laravel 13.45. Покрыто: авторизация, права пользователей, форма обратной связи, весь блог — доступ к черновикам, CRUD постов, публикация, уникальность слагов, фильтры и поиск, счётчик просмотров, теги.
 
 ## Очереди
 

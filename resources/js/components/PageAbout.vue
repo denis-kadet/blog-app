@@ -1,174 +1,87 @@
 <template>
-    <div>
-        <div class="container">
-            <div class="row">
-                <div class="col-md-4 col-sm-6">
-                    <figure class="ocean">
-                        <figcaption>
-                            <a href="">
-                                <strong>Ocean</strong>
-                            </a>
-                        </figcaption>
-                    </figure>
-                </div>
-                <div class="col-md-4 col-sm-6">
-                    <figure class="ocean">
-                        <figcaption>
-                            <strong>Customs House Brokers Import
-                                Compliance/<br>Clearance</strong>
-                        </figcaption>
-                    </figure>
-                </div>
-                <div class="col-md-4 col-sm-6">
-                    <figure class="ocean">
-                        <figcaption>
-                            <strong>Multi-Modal/ Door-to-Door Foreign to Foreign</strong>
-                        </figcaption>
-                    </figure>
-                </div>
-                <div class="col-md-4 col-sm-6">
-                    <figure class="ocean">
-                        <figcaption>
-                            <a href="">
-                                <strong>Air</strong>
-                            </a>
-                        </figcaption>
-                    </figure>
-                </div>
-                <div class="col-md-4 col-sm-6">
-                    <figure class="ocean">
-                        <figcaption>
-                            <strong>Freight Forwarder/ Export Compliance</strong>
-                        </figcaption>
-                    </figure>
-                </div>
-                <div class="col-md-4 col-sm-6">
-                    <figure class="ocean">
-                        <figcaption>
-                            <strong>Projects/ Specialized<br>Cargo</strong>
-                        </figcaption>
-                    </figure>
-                </div>
-                <div class="col-md-4 col-sm-6">
-                    <figure class="ocean">
-                        <figcaption>
-                            <a href="">
-                                <strong>Surface</strong>
-                            </a>
-                        </figcaption>
-                    </figure>
-                </div>
-                <div class="col-md-4 col-sm-6">
-                    <figure class="ocean">
-                        <figcaption>
-                            <strong>Other Regulatory and Compliance Services</strong>
-                        </figcaption>
-                    </figure>
-                </div>
-                <div class="col-md-4 col-sm-6">
-                    <figure class="ocean">
-                        <figcaption>
-                            <strong>Warehousing and Distribution</strong>
-                        </figcaption>
-                    </figure>
+    <div class="container py-5">
+        <header class="mb-5" style="max-width: 720px;">
+            <h1 class="display-6 fw-bold">Портфолио</h1>
+            <p class="lead text-secondary mb-0">
+                Проекты, которые я делал: от лендингов до внутренних сервисов.
+            </p>
+        </header>
+
+        <div class="row g-4">
+            <div v-for="project in projects" :key="project.title" class="col-md-6 col-lg-4">
+                <div class="card h-100 border-0 shadow-sm project-card">
+                    <div class="card-body d-flex flex-column p-4">
+                        <p class="small text-uppercase text-secondary mb-2">{{ project.kind }}</p>
+                        <h2 class="h5 fw-bold mb-3">{{ project.title }}</h2>
+                        <p class="text-secondary small flex-grow-1">{{ project.description }}</p>
+
+                        <div class="d-flex flex-wrap gap-1 mt-3">
+                            <span
+                                v-for="tech in project.stack"
+                                :key="tech"
+                                class="badge rounded-pill text-bg-light fw-normal"
+                            >
+                                {{ tech }}
+                            </span>
+                        </div>
+                    </div>
                 </div>
             </div>
+        </div>
+
+        <div class="text-center mt-5 pt-4">
+            <p class="text-secondary mb-3">Хотите похожий проект?</p>
+            <router-link :to="{ name: 'PageContacts' }" class="btn btn-dark px-4">
+                Обсудить задачу
+            </router-link>
         </div>
     </div>
 </template>
 
 <script>
 export default {
-    name: "PageAbout",
-    created() {
-        console.log('Component About mounted.')
-    }
-}
+    name: 'PageAbout',
+    data() {
+        return {
+            // Заменить на свои реальные проекты.
+            projects: [
+                {
+                    kind: 'Веб-приложение',
+                    title: 'Блог с админкой',
+                    description:
+                        'SPA на Vue 3 с REST API на Laravel: статьи в Markdown, теги, черновики, роли авторов.',
+                    stack: ['Laravel 13', 'Vue 3', 'Vite', 'PostgreSQL'],
+                },
+                {
+                    kind: 'Сайт-визитка',
+                    title: 'Лендинг для мастерской',
+                    description:
+                        'Адаптивная посадочная страница с формой заявки и интеграцией с почтой.',
+                    stack: ['Laravel', 'Bootstrap 5', 'SCSS'],
+                },
+                {
+                    kind: 'Внутренний сервис',
+                    title: 'Учёт заявок',
+                    description:
+                        'Панель для обработки обращений: роли, статусы, выгрузка в таблицы, уведомления.',
+                    stack: ['Laravel', 'Sanctum', 'Redis', 'Horizon'],
+                },
+            ],
+        };
+    },
+    mounted() {
+        document.title = 'Портфолио';
+    },
+};
 </script>
 
-<style lang="scss" scoped>
-@import url(https://fonts.googleapis.com/css?family=Open+Sans+Condensed:300,700,300italic);
-
-body {
-    font-family: 'Open Sans Condensed', sans-serif;
+<style scoped>
+.project-card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-
-figure {
-    position: relative;
-    width: 100%;
-    min-height: 160px;
-    display: block;
-    float: left;
-    overflow: hidden;
-    margin: 10px 0;
-    box-shadow: inset 0px 2px 3px rgba(0,0,0,.2);
-    -webkit-transition: all .15s ease-in-out;
+.project-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.1) !important;
 }
-
-.ocean {
-    background-color: #000;
-    background-image: url("http://frontendfreecode.com/codes/files/ship.jpg");
-    background-size: cover;
-    background-position: center center;
-}
-
-figcaption {
-    display: block;
-    float: left;
-    position: absolute;
-    top: 0;
-    left: 0;
-    color: #FFF;
-    font-size: 15px;
-    line-height: 20px;
-    font-weight: bold;
-    text-transform: uppercase;
-    background-color: rgba(0,0,0,.7);
-    width: 55%;
-    height: 100%;
-    margin: 0 0 0 -20px;
-    ;
-    padding: 20px;
-    padding-left: 40px;
-    -webkit-transform: skew(-10deg);
-    -moz-transform: skew(-10deg);
-    -o-transform: skew(-10deg);
-    -webkit-transition: all .15s ease-in-out;
-}
-
-    figcaption a, figcaption a:hover {
-        color: #FFF;
-        text-decoration: none;
-    }
-
-    figcaption strong {
-        display: block;
-        word-wrap: normal;
-        -webkit-transform: skew(10deg);
-        -moz-transform: skew(10deg);
-        -o-transform: skew(10deg);
-    }
-
-        figcaption strong:before {
-            content: " ";
-            border-top: solid 3px rgba(211,29,26,1);
-            width: 140%;
-            display: block;
-            clear: both;
-            margin-bottom: 20px;
-            -webkit-transition: all .15s ease-in-out;
-        }
-
-/* HOVERS */
-figure:hover figcaption {
-    background-color: rgba(211,29,26,.9);
-    -webkit-transition: all .15s ease-in-out;
-}
-
-    figure:hover figcaption strong:before {
-        width: 200%;
-        border-color: #FFF;
-        -webkit-transition: all .15s ease-in-out;
-    }
 </style>

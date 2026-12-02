@@ -33,6 +33,7 @@ class DatabaseSeeder extends Seeder
             'password' => \Illuminate\Support\Facades\Hash::make('Password1!'),
         ])->save();
 
-        Post::factory()->count(5)->for($admin)->create();
+        // Статьи привязываем к администратору, чтобы у демо-блога был внятный автор.
+        Post::query()->update(['user_id' => $admin->id]);
     }
 }

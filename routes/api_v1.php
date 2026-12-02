@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\API\V1\UpdateAvatar;
 use App\Http\Controllers\API\V1\AuthController;
+use App\Http\Controllers\API\V1\PostController;
 use App\Http\Controllers\API\V1\UserController;
 use App\Http\Controllers\API\V1\ContactController;
 
@@ -25,6 +26,14 @@ Route::post('login', [AuthController::class, 'login'])->name('login');
 //форма обратной связи
 Route::post('contacts', ContactController::class)->name('contacts');
 
+/*
+| Блог: чтение доступно всем, черновики дополнительно проверяет PostPolicy.
+*/
+Route::get('posts', [PostController::class, 'index'])->name('posts.index');
+Route::get('tags', [PostController::class, 'tags'])->name('tags.index');
+// Статья по слагу: posts/{post:slug}
+Route::get('posts/{post:slug}', [PostController::class, 'show'])->name('posts.show');
+
 Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('users', UserController::class);
 
@@ -33,6 +42,14 @@ Route::middleware('auth:sanctum')->group(function () {
 
     //выйти
     Route::post('logout', [AuthController::class, 'logout'])->name('logout');
+
+    /*
+    | Блог: изменение статей. Автор или администратор — проверяет PostPolicy.
+    */
+    Route::post('posts', [PostController::class, 'store'])->name('posts.store');
+    Route::match(['put', 'patch'], 'posts/{post:slug}', [PostController::class, 'update'])->name('posts.update');
+    Route::post('posts/{post:slug}/publish', [PostController::class, 'publish'])->name('posts.publish');
+    Route::delete('posts/{post:slug}', [PostController::class, 'destroy'])->name('posts.destroy');
 });
 
 Route::fallback(function () {
