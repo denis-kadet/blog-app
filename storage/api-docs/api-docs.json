@@ -36,23 +36,23 @@
                                             "nickname": {
                                                 "description": "unique:users|required",
                                                 "type": "string",
-                                                "maxLength": 50,
                                                 "pattern": "/^[a-zA-Z][a-zA-Z0-9]{5,50}$/u",
-                                                "example": "Maxnesh"
+                                                "example": "Maxnesh",
+                                                "maxLength": 50
                                             },
                                             "firstname": {
                                                 "description": "nullable",
                                                 "type": "string",
-                                                "maxLength": 20,
                                                 "pattern": "/^[a-zA-Zа-яА-Я]+$/u",
-                                                "example": "Max"
+                                                "example": "Max",
+                                                "maxLength": 20
                                             },
                                             "lastname": {
                                                 "description": "nullable",
                                                 "type": "string",
-                                                "maxLength": 30,
                                                 "pattern": "/^[a-zA-Zа-яА-Я]+$/u",
-                                                "example": "Nesh"
+                                                "example": "Nesh",
+                                                "maxLength": 30
                                             },
                                             "gender": {
                                                 "description": "M(Male), F(Female), N(None)",
@@ -68,37 +68,37 @@
                                                 "description": "unique:users|required",
                                                 "type": "email",
                                                 "format": "email",
-                                                "maxLength": 50,
-                                                "example": "example@email.com"
+                                                "example": "example@email.com",
+                                                "maxLength": 50
                                             },
                                             "telephone": {
                                                 "description": "unique:users, telephone",
                                                 "type": "string",
-                                                "maxLength": 15,
                                                 "pattern": "/^[0-9]{10,11}$/",
-                                                "example": "79998887766"
+                                                "example": "79998887766",
+                                                "maxLength": 15
                                             },
                                             "description": {
                                                 "type": "string",
-                                                "maxLength": 500,
-                                                "example": "Some description"
+                                                "example": "Some description",
+                                                "maxLength": 500
                                             },
                                             "location": {
                                                 "type": "string",
-                                                "maxLength": 255,
-                                                "example": "Moscow"
+                                                "example": "Moscow",
+                                                "maxLength": 255
                                             },
                                             "password": {
                                                 "description": "required|mixedCase|symbols",
                                                 "type": "string",
+                                                "example": "Vlad210(SD)",
                                                 "maxLength": 255,
-                                                "minLength": 8,
-                                                "example": "Vlad210(SD)"
+                                                "minLength": 8
                                             },
                                             "password_confirm": {
                                                 "type": "string",
-                                                "maxLength": 255,
-                                                "example": "Vlad210(SD)"
+                                                "example": "Vlad210(SD)",
+                                                "maxLength": 255
                                             }
                                         },
                                         "type": "object"
@@ -131,18 +131,18 @@
                                                 },
                                                 "nickname": {
                                                     "type": "string",
-                                                    "maxLength": 50,
-                                                    "example": "Maxnesh"
+                                                    "example": "Maxnesh",
+                                                    "maxLength": 50
                                                 },
                                                 "firstname": {
                                                     "type": "string",
-                                                    "maxLength": 20,
-                                                    "example": "Max"
+                                                    "example": "Max",
+                                                    "maxLength": 20
                                                 },
                                                 "lastname": {
                                                     "type": "string",
-                                                    "maxLength": 30,
-                                                    "example": "Nesh"
+                                                    "example": "Nesh",
+                                                    "maxLength": 30
                                                 },
                                                 "gender": {
                                                     "type": "string",
@@ -156,33 +156,33 @@
                                                 "email": {
                                                     "type": "email",
                                                     "format": "email",
-                                                    "maxLength": 50,
-                                                    "example": "example@email.com"
+                                                    "example": "example@email.com",
+                                                    "maxLength": 50
                                                 },
                                                 "telephone": {
                                                     "type": "string",
-                                                    "maxLength": 15,
-                                                    "example": "79998887766"
+                                                    "example": "79998887766",
+                                                    "maxLength": 15
                                                 },
                                                 "description": {
                                                     "type": "string",
-                                                    "maxLength": 500,
-                                                    "example": "Some description"
+                                                    "example": "Some description",
+                                                    "maxLength": 500
                                                 },
                                                 "location": {
                                                     "type": "string",
-                                                    "maxLength": 255,
-                                                    "example": "Moscow"
+                                                    "example": "Moscow",
+                                                    "maxLength": 255
                                                 },
                                                 "password": {
                                                     "type": "string",
-                                                    "maxLength": 255,
-                                                    "example": "Vlad210(SD)"
+                                                    "example": "Vlad210(SD)",
+                                                    "maxLength": 255
                                                 },
                                                 "password_confirm": {
                                                     "type": "string",
-                                                    "maxLength": 255,
-                                                    "example": "Vlad210(SD)"
+                                                    "example": "Vlad210(SD)",
+                                                    "maxLength": 255
                                                 },
                                                 "created_at": {
                                                     "type": "date-time",
@@ -222,15 +222,15 @@
                                                 "description": "unique:users|required",
                                                 "type": "email",
                                                 "format": "email",
-                                                "maxLength": 50,
-                                                "example": "example@email.com"
+                                                "example": "example@email.com",
+                                                "maxLength": 50
                                             },
                                             "password": {
                                                 "description": "required|mixedCase|symbols",
                                                 "type": "string",
+                                                "example": "Vlad210(SD)",
                                                 "maxLength": 255,
-                                                "minLength": 8,
-                                                "example": "Vlad210(SD)"
+                                                "minLength": 8
                                             }
                                         },
                                         "type": "object"
@@ -263,14 +263,14 @@
                                                 },
                                                 "nickname": {
                                                     "type": "string",
-                                                    "maxLength": 50,
-                                                    "example": "Maxnesh"
+                                                    "example": "Maxnesh",
+                                                    "maxLength": 50
                                                 },
                                                 "email": {
                                                     "type": "email",
                                                     "format": "email",
-                                                    "maxLength": 50,
-                                                    "example": "example@email.com"
+                                                    "example": "example@email.com",
+                                                    "maxLength": 50
                                                 }
                                             },
                                             "type": "object"

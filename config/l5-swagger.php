@@ -146,6 +146,28 @@ return [
              * By default the spec will be in version 3.0.0
              */
             'open_api_spec_version' => env('L5_SWAGGER_OPEN_API_SPEC_VERSION', \L5Swagger\Generator::OPEN_API_DEFAULT_SPEC_VERSION),
+
+            /*
+             * Generation mode: classic, hybrid or spec.
+             *
+             * Проект использует классические @OA-аннотации, поэтому нужен `classic`.
+             * В режиме `hybrid` (по умолчанию в l5-swagger 12) классические
+             * процессоры не запускаются и блок @OA\Info не подхватывается.
+             */
+            'mode' => env('L5_SWAGGER_GENERATOR_MODE', 'classic'),
+
+            /*
+             * Анализатор, которым l5-swagger читает исходники.
+             *
+             * В l5-swagger 12 по умолчанию ставится только AttributeAnnotationFactory
+             * (PHP-атрибуты). Наш код описывает схему через @OA-аннотации в docblock,
+             * поэтому добавляем DocBlockAnnotationFactory. Порядок важен: сначала
+             * атрибуты, затем аннотации.
+             */
+            'analyser' => new \OpenApi\Analysers\ReflectionAnalyser([
+                new \OpenApi\Analysers\AttributeAnnotationFactory(),
+                new \OpenApi\Analysers\DocBlockAnnotationFactory(),
+            ]),
         ],
 
         /*
