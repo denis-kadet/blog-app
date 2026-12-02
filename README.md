@@ -1,13 +1,13 @@
 # Blog App
 
-Учебный проект: **Laravel 9 + Vue 2 (SPA)**, API на `/api_v1`, аутентификация через **Laravel Sanctum**, PostgreSQL, Redis, очереди, MailHog, Swagger.
+Учебный проект: **Laravel 13 + Vue 3 (SPA)**, API на `/api_v1`, аутентификация через **Laravel Sanctum**, PostgreSQL, Redis, очереди, MailHog, Swagger.
 
 ## Стек
 
 | Слой | Технологии |
 |---|---|
-| Backend | PHP 8.0/8.1, Laravel 9.52 |
-| Frontend | Vue 2.6, Vue Router, Bootstrap 5, Laravel Mix, axios |
+| Backend | PHP 8.5, Laravel 13.45 |
+| Frontend | Vue 3.5, Vue Router 4, Bootstrap 5.3, Vite 6, axios |
 | БД | PostgreSQL 15 |
 | Кеш / очереди | Redis + Horizon |
 | Почта | MailHog (локально) |
@@ -39,7 +39,7 @@
 cp .env.example .env
 ./vendor/bin/sail up -d
 ./vendor/bin/sail composer install
-./vendor/bin/sail npm install && ./vendor/bin/sail npm run dev
+./vendor/bin/sail npm install && ./vendor/bin/sail npm run build
 ./vendor/bin/sail artisan key:generate
 ./vendor/bin/sail artisan storage:link
 ./vendor/bin/sail artisan migrate --seed
@@ -50,12 +50,12 @@ cp .env.example .env
 
 ### Вариант 3. Локальный PHP (без Docker)
 
-Нужны PHP 8.0/8.1 с расширениями `pdo_pgsql`, `redis`, `gd`, Node.js и доступный PostgreSQL/Redis.
+Нужны PHP 8.3+ (проект проверен на 8.5) с расширениями `pdo_pgsql`, `redis`, `gd`, Node.js 20+ и доступный PostgreSQL/Redis.
 
 ```bash
 cp .env.example .env
 composer install
-npm install && npm run dev
+npm install && npm run build
 php artisan key:generate
 php artisan storage:link
 php artisan migrate --seed
@@ -64,43 +64,49 @@ php artisan serve
 
 ## Фронтенд (Vue)
 
-Vue-приложение собирается **Laravel Mix** из `resources/js/` и `resources/sass/` в `public/js/app.js` и `public/css/app.css`. Отдельного dev-сервера Vue нет: SPA раздаётся Laravel из `resources/views/index.blade.php` (catch-all в `routes/web.php`), поэтому Vue «живёт» внутри приложения — сначала должен быть поднят бэкенд.
+Vue-приложение собирается **Vite 6** из `resources/js/` и `resources/sass/` в `public/build/`. Laravel подключает бандл через директиву `@vite(...)` в `resources/views/index.blade.php`; SPA раздаётся catch-all'ом в `routes/web.php`.
 
 Все команды выполняются **внутри контейнера** (терминал devcontainer или `./vendor/bin/sail shell`), потому что `node_modules` установлены там:
 
 ```bash
-npm run dev        # разовая сборка (development)
-npm run watch      # пересборка при изменении .vue / .js / .scss
-npm run prod       # production-сборка (минификация)
+npm run dev        # dev-сервер Vite с HMR на http://localhost:5173
+npm run build      # production-сборка в public/build/
+npm run preview    # локальный предпросмотр собранного бандла
 ```
 
-Если работаете с хоста — те же команды через Sail:
+С хоста — те же команды через Sail:
 
 ```bash
 ./vendor/bin/sail npm run dev
-./vendor/bin/sail npm run watch
+./vendor/bin/sail npm run build
 ```
 
-**Порядок запуска:**
+**Два режима работы:**
 
-```bash
-npm run watch                                   # терминал 1 — сборка фронта
-php artisan serve --host=0.0.0.0 --port=80      # терминал 2 — бэкенд
-```
+1. **Разработка (HMR).** Запустите `npm run dev` и `php artisan serve` в разных терминалах. Vite поднимает dev-сервер на порту `5173` и проксирует запросы к API на Laravel; изменения `.vue`-компонентов подхватываются без перезагрузки страницы. Порт проброшен в `docker-compose.yml` (`VITE_PORT`).
 
-Открыть <http://localhost:8000>. После изменения `.vue`-компонента Mix пересоберёт бандл — обновите страницу (без HMR-режима перезагрузка ручная).
+   ```bash
+   npm run dev                                     # терминал 1 — Vite (5173)
+   php artisan serve --host=0.0.0.0 --port=80      # терминал 2 — Laravel (8000)
+   ```
+
+2. **Без dev-сервера.** Выполните `npm run build` — ассеты появятся в `public/build/`, и приложение будет раздаваться обычным Laravel по <http://localhost:8000>. Этот режим использует `.devcontainer/setup.sh`.
 
 **Где что лежит:**
 
 | Путь | Назначение |
 |---|---|
-| `resources/js/app.js` | точка входа: Vue + Vue Router + `bootstrap.js` |
+| `vite.config.js` | конфигурация Vite (плагины Laravel и Vue) |
+| `resources/js/app.js` | точка входа: `createApp(App).use(router).mount('#app')` |
+| `resources/js/bootstrap.js` | axios, `api_token` из localStorage, перехватчик 401/419 |
 | `resources/js/router.js` | маршруты SPA (`/`, `/login`, `/singup`, `/users`, `/contacts`, `/about`, `/team`) |
-| `resources/js/components/` | Vue-компоненты (`PageHome`, `AuthLogin`, `Users`, `PageContacts` и др.) |
+| `resources/js/components/` | Vue 3 SFC (`PageHome`, `AuthLogin`, `Users`, `PageContacts` и др.) |
 | `resources/js/routes.json` | URL API для фронта, генерируется `php artisan route:json` |
-| `resources/sass/app.scss` | стили (Bootstrap 5) |
+| `resources/sass/app.scss` | стили (Bootstrap 5 + `_variables.scss`) |
 
 **Важно:** после изменения маршрутов в `routes/*.php` выполните `php artisan route:json` — иначе фронт будет обращаться к старым URL из `resources/js/routes.json`.
+
+> Каталог `public/build/` в git не попадает: перед деплоем нужен `npm run build`.
 
 ## Порты
 
@@ -175,6 +181,8 @@ curl -X POST http://localhost:8000/api_v1/contacts \
 ## Структура
 
 ```
+bootstrap/app.php            конфигурация приложения (маршруты, middleware, исключения)
+bootstrap/providers.php      список провайдеров
 app/
   Http/Controllers/API/V1/   AuthController, UserController, ContactController, UpdateAvatar
   Http/Requests/API/V1/      валидация запросов
@@ -186,7 +194,8 @@ app/
   Rules/                     Phone, FileSizeAvatar
 routes/api_v1.php            API
 routes/web.php               SPA catch-all
-resources/js/                Vue-приложение, routes.json генерируется `php artisan route:json`
+resources/js/                Vue 3 SPA, routes.json генерируется `php artisan route:json`
+vite.config.js               сборка фронтенда
 database/migrations          схема БД
 tests/Feature                AuthTest, UserAccessTest, ContactTest
 ```
@@ -198,6 +207,7 @@ tests/Feature                AuthTest, UserAccessTest, ContactTest
 ```
 
 Тесты используют отдельную БД (`laravel_test`, создаётся скриптом из Sail) и `RefreshDatabase`.
+Текущее состояние: **22 теста / 58 утверждений**, все проходят на PHP 8.5 + Laravel 13.45.
 
 ## Очереди
 
@@ -236,6 +246,8 @@ php artisan migrate:fresh --seed # пересоздать БД
 | `MAIL_CONTACT_ADDRESS` | получатель заявок с формы обратной связи |
 | `REDIS_PORT` | внутренний порт Redis (`6379`) |
 | `FORWARD_REDIS_PORT` | порт Redis на хосте |
+| `VITE_PORT` | порт dev-сервера Vite (`5173`) |
+| `L5_SWAGGER_GENERATOR_MODE` | режим генерации Swagger (`classic` для `@OA`-аннотаций) |
 
 ## Лицензия
 
